@@ -534,7 +534,7 @@
 .week-sheet>summary{display:flex;align-items:center;justify-content:space-between;padding:.85em 1.1em;background:linear-gradient(115deg,#efa4d2,#d7aff7 55%,#aebafd);font-size:1.45em;color:#432345;list-style:none}
 .week-sheet>summary::-webkit-details-marker{display:none}.sheet-toggle::after{content:'＋'}.week-sheet[open] .sheet-toggle::after{content:'×'}.sheet-toggle{display:grid;place-items:center;border-radius:50%;background:#ffffff70;min-width:1.55em}
 .week-sheet .ledger-scroll{padding:.75em}.ledger .week-sheet table{border-collapse:separate;border-spacing:.3em .65em;background:transparent;min-width:68rem;margin:0}.ledger .week-sheet th,.ledger .week-sheet td{border:0;padding:0;text-align:center}
-.week-sheet thead th{background:#f9e5f1;color:#863262}.ledger .week-sheet thead th{padding:.7em .25em}.week-sheet thead th:nth-child(7){color:#7031af}.week-sheet thead th:nth-child(8){color:#3057a4}
+.week-sheet thead th{background:#f9e5f1;color:#863262}.ledger .week-sheet thead th{padding:.7em .25em}.week-sheet thead th:nth-child(8){color:#7031af}.week-sheet thead th:nth-child(9){color:#3057a4}
 .ledger .week-sheet .weeks input,.week-sheet output,.week-sheet tbody th span{display:block;width:100%;padding:.62em .45em;background:#fff;border:1px solid #f0c9e3;border-radius:.65em;font:inherit;font-weight:650;text-align:right;font-variant-numeric:tabular-nums}.ledger .week-sheet input[type=date]{width:100%;min-width:9em}.week-sheet input::placeholder{color:#8a808c;font-weight:400}.week-sheet tbody th span{text-align:center;color:#a03a77}.week-sheet output[data-actual],.week-sheet #weeks-total{background:#f6f0ff;color:#762fb4}
 .week-sheet output[data-sign=positive]{color:#116535;background:#eaf9ee;border-color:#a3d5af}.week-sheet output[data-sign=negative]{color:#b32336;background:#fff0f2;border-color:#e6dc00;box-shadow:inset 0 0 0 2px #ffff00,0 0 5px #ffef00}.week-sheet output[data-sign=zero],.week-sheet output[data-sign=pending]{color:#635d69;background:#f6f4f6}
 .week-sheet tfoot{background:#f9d9ed;color:#822b60}.ledger .week-sheet tfoot th{text-align:right;padding:.65em}.sheet-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:.8em;padding:1em;background:white}.sheet-actions p{margin:0 auto 0 0}
@@ -680,10 +680,10 @@ const incomeStores = ['陽明','大昌','建興','後昌','左營','明誠','華
         const nt = n => new Intl.NumberFormat('zh-TW',{style:'currency',currency:'TWD',minimumFractionDigits:0,maximumFractionDigits:0}).format(n/100);
         let incomeRequest = 0;
 
-        const weekFields={notes:'紙鈔',coins:'零錢',cc:'信用卡',line:'LINE Pay',receipt:'結帳單'};
+        const weekFields={notes:'紙鈔',coins:'零錢',cc:'信用卡',line:'LINE Pay',pettyCash:'零用金支出',receipt:'結帳單'};
         const weekKey=i=>'revenue-week-'+(i+1);
         function weeklyActual(w){
-            return ['notes','coins','cc','line'].reduce((total,k)=>total+(w[k]??0),0);
+            return ['notes','coins','cc','line','pettyCash'].reduce((total,k)=>total+(w[k]??0),0);
         }
         const wholeMoney=new Intl.NumberFormat('zh-TW',{maximumFractionDigits:0});
         function displayDiff(element,cents){
@@ -695,11 +695,11 @@ const incomeStores = ['陽明','大昌','建興','後昌','左營','明誠','華
                 const entry=rows[weekKey(i)], w=entry?.weekly||{};
                 const field=k=>`<td><input aria-label="第 ${i+1} 列${weekFields[k]}" type="text" pattern="[0-9]{1,10}" title="請輸入 0 至 9999999999 的整數金額" inputmode="numeric" name="${k}" placeholder="${weekFields[k]}" value="${w[k]==null?'':Math.round(w[k]/100)}"></td>`;
                 return `<tr data-week="${i}"><th scope="row"><span>${i+1}</span></th><td><input aria-label="第 ${i+1} 列日期" type="date" name="date" value="${escapeAttribute(entry?.date||'')}"></td>
-                ${['notes','coins','cc','line'].map(field).join('')}<td><output data-actual></output></td>${field('receipt')}<td><output data-diff></output></td></tr>`;
+                ${['notes','coins','cc','line','pettyCash'].map(field).join('')}<td><output data-actual></output></td>${field('receipt')}<td><output data-diff></output></td></tr>`;
             }).join('');
             return `<details open class="week-sheet"><summary><span>🏬 ${storeLabel(store)} · ${Number(period.slice(5))} 月營收紀錄表</span><span class="sheet-toggle" aria-hidden="true"></span></summary>
-            <form id="weeks-form"><div class="ledger-scroll"><table class="weeks"><thead><tr>${['序號','🗓️ 日期','💵 紙鈔','🪙 零錢','💳 信用卡','📱 LINE Pay','🧾 實際營收小計','📝 結帳單金額','⚖️ 正負差額'].map(l=>'<th scope="col">'+l+'</th>').join('')}</tr></thead><tbody>${lines}</tbody>
-            <tfoot><tr><th colspan="6">✨ 營收合計</th><td><output id="weeks-total"></output></td><th>差額合計</th><td><output id="weeks-diff"></output></td></tr></tfoot></table></div>
+            <form id="weeks-form"><div class="ledger-scroll"><table class="weeks"><thead><tr>${['序號','🗓️ 日期','💵 紙鈔','🪙 零錢','💳 信用卡','📱 LINE Pay','零用金支出','🧾 實際營收小計','📝 結帳單金額','⚖️ 正負差額'].map(l=>'<th scope="col">'+l+'</th>').join('')}</tr></thead><tbody>${lines}</tbody>
+            <tfoot><tr><th colspan="7">✨ 營收合計</th><td><output id="weeks-total"></output></td><th>差額合計</th><td><output id="weeks-diff"></output></td></tr></tfoot></table></div>
             <div class="sheet-actions"><p role="status"></p><button type="button" class="secondary-button" data-later>稍後再填</button><button class="primary-button">儲存並同步至雲端</button></div></form></details>`;
         }
         function bindWeeks(rows,store,period,active){
